@@ -125,13 +125,13 @@ int dict_redimensionar(Dict *d){
 /////////FUNÇÕES PREVISTAS NO .H
 
 int hash(const Dict *d, const char *chave) {
-    int soma = 0;
+    unsigned long hash = 5381;
 
-    for (int i = 0; chave[i] != '\0'; i++) {
-        soma += (unsigned char)chave[i];
+    for (size_t i = 0; chave[i] != '\0'; i++) {
+        hash = hash * 33 + (unsigned char)chave[i];
     }
 
-    return soma % d->m;
+    return hash % d->m;
 }
 
 Dict *dict_criar(size_t capacidade) {
