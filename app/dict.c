@@ -30,6 +30,27 @@ typedef struct Dict {
 
 //FUNÇÕES NÃO PREVISTAS NO .H
 
+
+void teste_distribuicao_baldes(const Dict *d) {//verificar como as estradas se distribuem nos baldes 
+
+    if (d == NULL) {
+        return;
+    }
+
+    for (size_t i = 0; i < d->m; i++) {
+        No *atual = d->vetor[i];
+        printf("Balde %zu : ", i);
+        int soma = 0;
+
+        while (atual != NULL) {
+            soma++;
+            atual = atual->prox;
+        }
+        printf("%d\n", soma);
+    }
+}
+
+
 char *copiar(const char *s) { //ajuda a copiar os valores recebidos de argv
     if (s == NULL) return NULL;
 

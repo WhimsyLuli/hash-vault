@@ -22,11 +22,12 @@ enum {
     OK           = 0,   /* deu certo                                  */
     ERRO_USO     = 1,   /* operação desconhecida, argumentos errados  */
     ERRO_CHAVE   = 2,   /* --add de chave que existe; demais, ausente */
-    ERRO_SENHA   = 3,   /* senha incorreta ou entrada adulterada      */
+    ERRO_SENHA   = 3,   /* senha incorreta ou entrada adulterada .     */
     ERRO_ARQUIVO = 4    /* safe.json fora do formato                  */
 };
 
 size_t dict_capacidade(const Dict *d); //FUNÇÃO USADA PARA TESTE QUE DEVE SER APAGADA QUANDO FOR POSSIVEL SALVAR A TABELA HASH NO JASON
+
 
 void visitar(const char *chave, const Entrada *e, void *ctx){
     (void)ctx; //NÃO SEI PARA QUE USAR ISSO AINDA
@@ -70,24 +71,37 @@ if (d == NULL) {
 }
 
 // Primeira entrada: chave2
-Entrada e1 = {
+Entrada e = {
     .safe = 0,
     .valor = "valor livre",
     .sal = NULL,
     .nonce = NULL
 };
 
-dict_inserir(d, "chave2", &e1);
+dict_inserir(d, "chave1", &e);
+dict_inserir(d, "chave2", &e);
+dict_inserir(d, "chave3", &e);
+dict_inserir(d, "chave4", &e);
+dict_inserir(d, "chave5", &e);
+dict_inserir(d, "chave6", &e);
+dict_inserir(d, "chave7", &e);
+dict_inserir(d, "chave8", &e);
+dict_inserir(d, "chave9", &e);
+dict_inserir(d, "chave10", &e);
+dict_inserir(d, "chave11", &e);
+dict_inserir(d, "chave12", &e);
+dict_inserir(d, "chave13", &e);
+dict_inserir(d, "chave14", &e);
+dict_inserir(d, "chave15", &e);
+dict_inserir(d, "chave16", &e);
+dict_inserir(d, "chave17", &e);
+dict_inserir(d, "chave18", &e);
+dict_inserir(d, "chave19", &e);
+dict_inserir(d, "chave20", &e);
+dict_inserir(d, "chave21", &e);
+dict_inserir(d, "chave22", &e);
+dict_inserir(d, "chave23", &e);
 
-// Segunda entrada: chave1
-Entrada e2 = {
-    .safe = 0,
-    .valor = "93483263b3d1a102519f9d4a3480c8053fcf997843c6a8",
-    .sal = "901d8d8aa295faa4ffdb1e5ee5a86d5f",
-    .nonce = "32f32549a97a2f3bbd452b099e7a11533d63152df378d687"
-};
-
-dict_inserir(d, "chave1", &e2);
 ////////////////////////////////////CRIANDO TABELA PARA TESTES
 
     if (d == NULL) {
@@ -165,6 +179,11 @@ fprintf(stderr, "========================================\n");
         } else{
             fprintf(stderr, "Chave ou dicionário inválidos\n");
         } 
+    }
+
+    if (strcmp(argv[1], "--distribuicao") == 0){
+        teste_distribuicao_baldes(d);
+
     }
 
 
