@@ -57,6 +57,4 @@ void dict_percorrer(const Dict *d,
                                     const Entrada *e, void *ctx),
                     void *ctx);
 
-
-void teste_distribuicao_baldes(const Dict *d);  /// TESTE. COMENTAR DEPOIS. MOSTRA COMO OS BALDES ESTÃO DISTRIBUIDOS
 #endif

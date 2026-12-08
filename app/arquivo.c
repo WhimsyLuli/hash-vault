@@ -31,6 +31,20 @@ static int esperar(Leitor *l, char c) {
     return 1;
 }
 
+/* Confere se s é hexadecimal minúsculo. Com tam > 0, exige exatamente
+   tam dígitos (sal: 32, nonce: 48). Com tam == 0 (valor cifrado),
+   exige número par de dígitos e pelo menos 32 (a tag de 16 bytes). */
+static int hex_valido(const char *s, size_t tam) {
+    if (s == NULL) return 0;
+    size_t n = 0;
+    for (; s[n] != '\0'; n++) {
+        if (!((s[n] >= '0' && s[n] <= '9') || (s[n] >= 'a' && s[n] <= 'f')))
+            return 0;
+    }
+    if (tam > 0) return n == tam;
+    return n % 2 == 0 && n >= 32;
+}
+
 // leitor de booleano(analisa se safe é true, ou false ou é invalido).
 static int ler_bool(Leitor *l, int *ebool) {
     pular_espacos(l);
@@ -200,7 +214,8 @@ static int ler_dict(Leitor *l, Entrada *e) {
         return -1;
     }
 
-    if(aux.safe == 1 && (aux.nonce == NULL || aux.sal == NULL || aux.valor == NULL)) {
+    if(aux.safe == 1 && (!hex_valido(aux.sal, 32) || !hex_valido(aux.nonce, 48)
+                         || !hex_valido(aux.valor, 0))) {
         free(aux.valor);
         free(aux.sal);
         free(aux.nonce);
@@ -261,7 +276,8 @@ static int ler_cofre(Leitor *l, Dict *d) {
 
             sinal = dict_inserir(d, guard, &e);
 
-            if(sinal < 0) {
+            /* -1: sem memória; 0: a chave já tinha aparecido no arquivo */
+            if(sinal <= 0) {
                 free(guard);
                 free(e.nonce);
                 e.safe = 0;
@@ -381,26 +397,25 @@ static void visitar(const char *chave, const Entrada *e, void *ctx) {
     if(!c->primeira) fputs(",\n", c->f);
     c->primeira = 0;
 
+    fputs("  ", c->f);
     escrever_string(c->f, chave);
-    fputs(": {\n", c->f);
-
-    fputs(" \"safe\": ", c->f);
+    fputs(": {\n    \"safe\": ", c->f);
     fputs(e->safe ? "true" : "false", c->f);
 
     if(e->safe) {
-        fputs(",\n \"sal\": ", c->f);
+        fputs(",\n    \"sal\": ", c->f);
         escrever_string(c->f, e->sal);
 
-        fputs(",\n \"nonce\": ", c->f);
+        fputs(",\n    \"nonce\": ", c->f);
         escrever_string(c->f, e->nonce);
 
-        fputs(",\n \"valor\": ", c->f);
+        fputs(",\n    \"valor\": ", c->f);
         escrever_string(c->f, e->valor);
     } else {
-        fputs(",\n \"valor\": ", c->f);
+        fputs(",\n    \"valor\": ", c->f);
         escrever_string(c->f, e->valor);
     }
-    fputs("\n}", c->f);
+    fputs("\n  }", c->f);
 }
 
 //Metodo de carregamento do cabeçalho:
@@ -432,7 +447,7 @@ int arquivo_salvar(const char *nome, const Dict *d) {
     ctx.erro = ferror(f);
 
     if (fclose(f) != 0 || ctx.erro) { remove(tmp); return -1; }
-    if (rename(tmp, nome) != 0) { perror("rename"); return -1; }
+    if (rename(tmp, nome) != 0) { perror("rename"); remove(tmp); return -1; }
 
     return 0;
 }

@@ -13,3 +13,5 @@ apoio/cripto
 apoio/a.out
 apoio/teste.json
 .DS_Store
+# experimento da função hash
+hexp
